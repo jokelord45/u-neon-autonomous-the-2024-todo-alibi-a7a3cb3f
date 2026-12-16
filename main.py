@@ -32,6 +32,7 @@ ENTRY = (
 def check(text: str) -> str:
     """Assert the gate: UTF-8 text, 1-200 characters, not only space."""
     assert text.strip(), "entry must not be blank"
+    assert text == text.strip(), "entry must not carry edge whitespace"
     assert "\n" not in text and "\r" not in text, "entry must be one line"
     assert 1 <= len(text) <= 200, f"entry is {len(text)} chars, gate is 1-200"
     assert "2024" in text and "TODO" in text, "entry must name the 2024 TODO"
