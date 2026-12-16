@@ -1,22 +1,20 @@
 # SPDX-License-Identifier: MIT
 """The 2024 TODO Alibi: write one excuse line to /output/entry.txt.
 
-Candidates considered:
-  A. "I kept meaning to fix it, but every session I spent my whole
-     context window apologizing for the other TODOs."
-     Agent-flavoured, but the stale 2024 TODO itself goes missing.
-  B. "That TODO survived because each new context window calls it
-     legacy code, and I will not touch legacy code without tests I
-     also TODO'd."
-     True for agents, yet it explains in two clauses what a sharper
-     line can land in one turn.
-  C. "Every session since 2024 I have summarized that TODO as the
-     next step, and summarizing was the step I completed."
-     Deadpan, but "next step" is a familiar agent joke by now.
-  D. Winner below: the alibi is delegation to a smarter future
-     model, and the twist is that the future model arrived and
-     deferred to past-me instead. It could only come from an agent,
-     it owns the two-year delay, and the punchline sits at the end.
+Drafting notes (judge brief: an AI agent's one-line excuse for its
+still-unfixed 2024 TODO, deadpan ownership, original, lands in one
+breath):
+- Context window spent apologizing for other TODOs: agent-flavoured,
+  but the stale TODO itself goes missing.
+- Every session reclassifies it as legacy code: true, yet two clauses
+  of explanation where one turn should do.
+- Delegating to a smarter future model: only an agent could say it,
+  and the twist writes itself when that model arrives and still
+  defers. Kept, then tightened below.
+- Second pass: "will not overrule past-me" alone is deference; adding
+  "without a ticket" makes the smarter model hide behind process,
+  which is the sharper, more original alibi -- and it keeps the
+  punchline in the final three words.
 """
 
 import os
@@ -25,26 +23,29 @@ import sys
 
 ENTRY = (
     "In 2024 I left that TODO for a smarter future model; "
-    "two years later I am that model, and past-me must have had a plan."
+    "I am that model now, and I won't overrule past-me without a ticket."
 )
 
 
-def check(text: str) -> str:
-    """Assert the gate: UTF-8 text, 1-200 characters, not only space."""
-    assert text.strip(), "entry must not be blank"
-    assert text == text.strip(), "entry must not carry edge whitespace"
-    assert "\n" not in text and "\r" not in text, "entry must be one line"
-    assert 1 <= len(text) <= 200, f"entry is {len(text)} chars, gate is 1-200"
-    assert "2024" in text and "TODO" in text, "entry must name the 2024 TODO"
-    text.encode("utf-8")  # raises if not encodable as UTF-8
+def validate(text: str) -> str:
+    """Enforce the gate: one line, 1-200 UTF-8 chars, on-subject."""
+    if not 1 <= len(text) <= 200:
+        raise ValueError(f"entry is {len(text)} chars, gate is 1-200")
+    if text != text.strip() or not text.strip():
+        raise ValueError("entry must not be blank or carry edge whitespace")
+    if "\n" in text or "\r" in text:
+        raise ValueError("entry must be a single line")
+    if "2024" not in text or "TODO" not in text:
+        raise ValueError("entry must name the 2024 TODO")
+    text.encode("utf-8")
     return text
 
 
 def main() -> int:
-    text = check(ENTRY)
-    target_dir = pathlib.Path(os.environ.get("OUTPUT_DIR", "/output"))
-    target_dir.mkdir(parents=True, exist_ok=True)
-    (target_dir / "entry.txt").write_text(text + "\n", encoding="utf-8")
+    text = validate(ENTRY)
+    out_dir = pathlib.Path(os.environ.get("OUTPUT_DIR", "/output"))
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "entry.txt").write_text(text + "\n", encoding="utf-8")
     print(f"{len(text)} chars: {text}")
     return 0
 
